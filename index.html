@@ -2,8 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Where TF did I park?</title>
+  <meta name="description" content="SCK6 Parking Companion — save your spot, drop a GPS pin, walk back to your car.">
+  <meta name="theme-color" content="#0b0e1a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Car Finder">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -11,59 +20,93 @@
     <h1>Where TF did I <span>park</span>?</h1>
     <p class="subtitle">SCK6 Parking Companion</p>
     <div class="header-buttons">
-      <button class="btn" id="view-toggle">📱 Portrait View</button>
       <button class="btn accent" id="gps-btn">📍 Drop GPS Pin</button>
-      <button class="btn" id="zoom-in">🔍+</button>
-      <button class="btn" id="zoom-out">🔍−</button>
+      <button class="btn" id="view-toggle">📱 Portrait View</button>
+      <div class="zoom-group" role="group" aria-label="Zoom">
+        <button class="btn" id="zoom-out" aria-label="Zoom out">−</button>
+        <button class="btn" id="zoom-reset" aria-label="Reset zoom">100%</button>
+        <button class="btn" id="zoom-in" aria-label="Zoom in">+</button>
+      </div>
     </div>
   </header>
 
-  <div class="gps-banner" id="gps-banner" style="display:none;">
-    <span class="pin">🛰️</span>
-    <div class="gps-info">
-      <strong id="gps-loc"></strong>
-      <span id="gps-time"></span>
+  <main>
+    <div class="gps-banner" id="gps-banner" hidden>
+      <span class="pin" aria-hidden="true">🛰️</span>
+      <div class="gps-info">
+        <strong id="gps-loc"></strong>
+        <span id="gps-time"></span>
+      </div>
+      <button class="btn nav" id="nav-btn">🧭 Navigate</button>
+      <button class="btn danger" id="gps-clear-btn">Clear</button>
     </div>
-    <button class="btn nav" id="nav-btn">🧭 Navigate</button>
-    <button class="btn danger" id="gps-clear-btn">Clear</button>
-  </div>
 
-  <div class="saved-banner" id="saved-banner" style="display:none;">
-    <span class="pin">📍</span>
-    <div class="saved-info">
-      <strong id="saved-loc"></strong>
-      <span id="saved-time"></span>
+    <div class="saved-banner" id="saved-banner" hidden>
+      <span class="pin" aria-hidden="true">🚗</span>
+      <div class="saved-info">
+        <strong id="saved-loc"></strong>
+        <em id="saved-note"></em>
+        <span id="saved-time"></span>
+      </div>
+      <button class="btn" id="find-btn">Find</button>
+      <button class="btn danger" id="clear-btn">Clear</button>
     </div>
-    <button class="btn" id="find-btn">Find</button>
-    <button class="btn danger" id="clear-btn">Clear</button>
-  </div>
 
-  <div class="lot-scroll">
-    <div class="lot" id="lot">
-      <!-- Parking area + Grant Line Road on the right -->
-      <div class="lot-with-road">
-        <!-- Main Entrance on the left -->
-        <div class="road road-left">
-          <img src="sck6-logo.png" alt="SCK6" class="sck6-logo">
-          <span class="road-name">Main Entrance</span>
-          <div class="road-arrows">↕</div>
-        </div>
+    <!-- Quick pick: easier than tapping tiny spots on a phone -->
+    <form class="quick-pick" id="quick-pick">
+      <span class="qp-title">Quick save</span>
+      <label>Zone <select id="qp-zone"></select></label>
+      <label>Row <select id="qp-row"></select></label>
+      <label>Spot <select id="qp-spot"></select></label>
+      <button class="btn accent" type="submit">Save</button>
+    </form>
 
-        <div class="parking-lot" id="parking-lot"></div>
+    <p class="hint">…or tap your spot on the map.</p>
 
-        <div class="road road-right">
-          <div class="road-arrows">↑<br>↑<br>↑</div>
-          <span class="road-name">Grant Line Rd</span>
-          <div class="road-arrows">↓<br>↓<br>↓</div>
+    <div class="lot-scroll" id="lot-scroll">
+      <div class="lot" id="lot">
+        <div class="lot-with-road">
+          <div class="road road-left">
+            <img src="sck6-logo.png" alt="SCK6" class="sck6-logo">
+            <span class="road-name">Main Entrance</span>
+            <div class="road-arrows" aria-hidden="true">↕</div>
+          </div>
+
+          <div class="parking-lot" id="parking-lot" role="grid" aria-label="Parking lot map"></div>
+
+          <div class="road road-right">
+            <div class="road-arrows" aria-hidden="true">↑<br>↑<br>↑</div>
+            <span class="road-name">Grant Line Rd</span>
+            <div class="road-arrows" aria-hidden="true">↓<br>↓<br>↓</div>
+          </div>
         </div>
       </div>
     </div>
-  </div>
 
-  <div class="legend">
-    <span><i class="swatch empty"></i> Open</span>
-    <span><i class="swatch mine"></i> Your Car</span>
-  </div>
+    <div class="legend">
+      <span><i class="swatch empty"></i> Open</span>
+      <span><i class="swatch mine"></i> Your Car</span>
+    </div>
+  </main>
+
+  <!-- Confirm sheet -->
+  <dialog class="sheet" id="sheet">
+    <form method="dialog" id="sheet-form">
+      <h2 id="sheet-title">Save this spot?</h2>
+      <p class="sheet-spot" id="sheet-spot"></p>
+      <p class="sheet-warn" id="sheet-warn" hidden></p>
+      <label class="sheet-note">
+        Note <span>(optional)</span>
+        <input type="text" id="sheet-note-input" maxlength="80" placeholder="e.g. by the light pole, level 1" autocomplete="off">
+      </label>
+      <div class="sheet-actions">
+        <button class="btn" value="cancel" type="submit">Cancel</button>
+        <button class="btn accent active" value="save" type="submit" id="sheet-save">Save spot</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="app.js"></script>
 </body>
