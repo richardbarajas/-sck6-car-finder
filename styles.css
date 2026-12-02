@@ -1,4 +1,5 @@
 * { margin:0; padding:0; box-sizing:border-box; }
+[hidden] { display: none !important; }
 
 body {
   font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
@@ -8,23 +9,25 @@ body {
     radial-gradient(ellipse at 80% 20%, rgba(30,20,60,0.3) 0%, transparent 50%);
   color: #c8cdd5;
   min-height: 100vh;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
-header { text-align:center; padding:1.25rem 1rem 0.5rem; }
+header { text-align:center; padding: max(1.25rem, env(safe-area-inset-top)) 1rem 0.5rem; }
 header h1 { font-size:1.5rem; font-weight:300; color:#e0e4ea; }
 header h1 span { color:#6ee7b7; font-weight:600; }
 .subtitle { font-size:0.75rem; color:#5a6270; letter-spacing:0.05em; }
-
-.header-buttons {
-  display:flex; justify-content:center; gap:0.5rem; margin-top:0.6rem; flex-wrap:wrap;
-}
+.header-buttons { display:flex; justify-content:center; gap:0.5rem; margin-top:0.6rem; flex-wrap:wrap; }
 
 .btn {
   background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
-  color: #8b95a5; padding: 0.4rem 0.9rem; border-radius: 8px;
+  color: #8b95a5; padding: 0.4rem 0.9rem; border-radius: 8px; min-height: 36px;
   font-size: 0.8rem; cursor: pointer; transition: all 0.2s;
 }
 .btn:hover { background: rgba(255,255,255,0.08); color: #c8cdd5; }
+.btn:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
+.btn:disabled { opacity: 0.6; cursor: progress; }
 .btn.accent { border-color: rgba(110,231,183,0.3); color: #6ee7b7; }
 .btn.accent:hover { background: rgba(110,231,183,0.1); }
 .btn.accent.active { background: #6ee7b7; color: #0b0e1a; font-weight: 600; }
@@ -41,330 +44,10 @@ header h1 span { color:#6ee7b7; font-weight:600; }
 .gps-banner { border-left: 3px solid #60a5fa; }
 .pin { font-size:1.1rem; }
 .saved-info, .gps-info { flex:1; display:flex; flex-direction:column; }
-.saved-info strong { color:#6ee7b7; font-size:0.85rem; }
-.gps-info strong { color:#60a5fa; font-size:0.85rem; }
-.saved-info span, .gps-info span { color:#5a6270; font-size:0.6rem; }
-
-/* Lot scroll wrapper */
-.lot-scroll {
-  overflow: auto;
-  padding: 0.75rem;
-}
-
-.lot {
-  min-width: 800px;
-  max-width: 1000px;
-  margin: 0 auto;
-  transform-origin: top left;
-  transition: transform 0.3s ease;
-}
-
-/* Grant Line Road */
-.lot-with-road {
-  display: flex;
-  flex-direction: row;
-}
-
-.road.road-right {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.75rem 0.4rem;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.08);
-  border-left: 2px solid rgba(245,158,11,0.3);
-  border-radius: 0 8px 8px 0;
-  min-width: 36px;
-}
-
-.road.road-left {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.75rem 0.4rem;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.08);
-  border-right: 2px solid rgba(96,165,250,0.3);
-  border-radius: 8px 0 0 8px;
-  min-width: 70px;
-}
-
-.sck6-logo {
-  width: 60px;
-  height: auto;
-  border-radius: 6px;
-  opacity: 0.9;
-}
-
-.road.road-left .road-name {
-  color: #60a5fa;
-  writing-mode: horizontal-tb;
-  font-size: 0.6rem;
-  text-align: center;
-}
-.road-arrows { color: #5a6270; font-size: 0.6rem; writing-mode: horizontal-tb; text-align: center; line-height: 1.2; }
-.road-name {
-  font-size: 0.7rem; font-weight: 600; color: #f59e0b;
-  text-transform: uppercase; letter-spacing: 0.1em; white-space: nowrap;
-  writing-mode: vertical-lr; text-orientation: mixed;
-}
-
-/* Middle vertical road through each section */
-.mid-road {
-  width: 16px; min-width: 16px;
-  background: rgba(150,170,200,0.06);
-  border-left: 1px solid rgba(150,170,200,0.12);
-  border-right: 1px solid rgba(150,170,200,0.12);
-  position: relative;
-}
-.mid-road::after {
-  content: ''; position: absolute; top:0; bottom:0; left:50%; width:1px;
-  background: repeating-linear-gradient(180deg, rgba(150,170,200,0.2) 0, rgba(150,170,200,0.2) 5px, transparent 5px, transparent 10px);
-}
-
-/* Parking lot grid */
-.parking-lot {
-  background: rgba(255,255,255,0.015);
-  border: 1px solid rgba(255,255,255,0.06);
-  border-radius: 0;
-  padding: 0;
-  position: relative;
-  flex: 1;
-}
-
-/* Sections side by side */
-.lot-sections {
-  display: flex;
-}
-
-.lot-section {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  padding: 6px 4px;
-}
-
-.section-title {
-  text-align: center;
-  font-size: 0.55rem;
-  color: #5a6270;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-weight: 600;
-  padding: 3px 0;
-}
-
-/* Entrance lane (vertical, between sections) */
-.entrance-lane {
-  width: 28px; min-width: 28px;
-  background: rgba(60,60,80,0.25);
-  border-left: 2px solid rgba(245,158,11,0.2);
-  border-right: 2px solid rgba(245,158,11,0.2);
-  position: relative;
-}
-.entrance-lane::after {
-  content: ''; position: absolute; top:0; bottom:0; left:50%; width:2px;
-  background: repeating-linear-gradient(180deg, rgba(245,158,11,0.4) 0, rgba(245,158,11,0.4) 6px, transparent 6px, transparent 14px);
-}
-.entrance-lane .lane-label {
-  position: absolute; top: 4px; left: 50%; transform: translateX(-50%);
-  font-size: 0.45rem; color: #f59e0b; font-weight: 700; white-space: nowrap;
-}
-
-/* Regular drive lane (vertical, between sections) */
-.drive-lane {
-  width: 20px; min-width: 20px;
-  background: rgba(150,170,200,0.04);
-  position: relative;
-}
-.drive-lane::after {
-  content: ''; position: absolute; top:0; bottom:0; left:50%; width:1px;
-  background: repeating-linear-gradient(180deg, rgba(150,170,200,0.15) 0, rgba(150,170,200,0.15) 5px, transparent 5px, transparent 10px);
-}
-
-/* Horizontal drive aisle between row groups */
-.h-aisle {
-  height: 14px;
-  background: rgba(150,170,200,0.04);
-  border-top: 1px solid rgba(150,170,200,0.08);
-  border-bottom: 1px solid rgba(150,170,200,0.08);
-  margin: 2px 0;
-  position: relative;
-}
-.h-aisle::after {
-  content: ''; position: absolute; left:0; right:0; top:50%; height:1px;
-  background: repeating-linear-gradient(90deg, rgba(150,170,200,0.15) 0, rgba(150,170,200,0.15) 5px, transparent 5px, transparent 10px);
-}
-
-/* Row pair: two ROWS of spots (top and bottom) facing a shared horizontal aisle */
-.row-pair {
-  display: flex;
-  flex-direction: column;
-  border: 1px solid rgba(150,170,200,0.06);
-  border-radius: 3px;
-  margin-bottom: 1px;
-}
-
-.v-aisle {
-  height: 10px; min-height: 10px;
-  background: rgba(150,170,200,0.04);
-  position: relative;
-}
-.v-aisle::after {
-  content: ''; position: absolute; left:0; right:0; top:50%; height:1px;
-  background: repeating-linear-gradient(90deg, rgba(150,170,200,0.12) 0, rgba(150,170,200,0.12) 3px, transparent 3px, transparent 6px);
-}
-
-/* Row of spots (horizontal) */
-.spot-col {
-  display: flex; flex-direction: row; flex: 1; gap: 1px;
-}
-
-.col-label {
-  writing-mode: vertical-lr;
-  text-orientation: mixed;
-  font-size: 0.4rem; color: #3a4250; font-weight: 600; padding: 0 2px;
-  display: flex; align-items: center; justify-content: center;
-}
-
-/* Individual spot — vertical rectangle (taller than wide) */
-.spot {
-  appearance: none; -webkit-appearance: none;
-  font: inherit; color: inherit; padding: 0; margin: 0;
-  flex: 1;
-  height: 28px;
-  min-width: 8px;
-  background: rgba(255,255,255,0.025);
-  cursor: pointer;
-  transition: background 0.12s, border-color 0.12s, box-shadow 0.12s;
-  position: relative;
-  -webkit-tap-highlight-color: transparent;
-}
-.spot:focus-visible { outline: 2px solid #60a5fa; outline-offset: 1px; z-index: 3; }
-
-/* Top row spots: line on bottom edge (facing the aisle) */
-.spot-col.left .spot {
-  border-left: 1px solid rgba(150,170,200,0.08);
-  border-right: 1px solid rgba(150,170,200,0.08);
-  border-top: 1px solid rgba(150,170,200,0.08);
-  border-bottom: 2px solid rgba(150,170,200,0.25);
-  border-radius: 2px 2px 0 0;
-}
-
-/* Bottom row spots: line on top edge (facing the aisle) */
-.spot-col.right .spot {
-  border-left: 1px solid rgba(150,170,200,0.08);
-  border-right: 1px solid rgba(150,170,200,0.08);
-  border-bottom: 1px solid rgba(150,170,200,0.08);
-  border-top: 2px solid rgba(150,170,200,0.25);
-  border-radius: 0 0 2px 2px;
-}
-
-.spot:hover {
-  background: rgba(96,165,250,0.1);
-  border-color: rgba(96,165,250,0.4) !important;
-  z-index: 1;
-}
-
-.spot.selected {
-  background: rgba(110,231,183,0.15);
-  border-color: rgba(110,231,183,0.5) !important;
-  box-shadow: 0 0 8px rgba(110,231,183,0.2);
-  z-index: 2;
-}
-
-.spot.selected {
-  background: #6ee7b7;
-  border-color: #6ee7b7 !important;
-  box-shadow: 0 0 12px rgba(110,231,183,0.7), 0 0 0 2px rgba(110,231,183,0.35);
-  color: #0b0e1a; font-size: 0.5rem; font-weight: 700;
-}
-.spot.selected::after {
-  content: '🚗'; position: absolute; left:50%; bottom: calc(100% + 2px);
-  transform: translateX(-50%); font-size: 0.9rem;
-  filter: drop-shadow(0 0 4px rgba(110,231,183,0.8));
-}
-.spot-col.right .spot.selected::after { bottom: auto; top: calc(100% + 2px); }
-
-.spot.pulse { animation: pulse 0.6s ease-out 3; }
-@keyframes pulse {
-  0%   { box-shadow: 0 0 0 0 rgba(110,231,183,0.9); }
-  100% { box-shadow: 0 0 0 18px rgba(110,231,183,0); }
-}
-
-.lot-section.has-car .section-title { color: #6ee7b7; }
-
-/* Legend */
-.legend {
-  display:flex; gap:1.5rem; justify-content:center;
-  padding:0.75rem; font-size:0.7rem; color:#5a6270;
-}
-.legend span { display:flex; align-items:center; gap:0.3rem; }
-.swatch { display:inline-block; width:14px; height:8px; border-radius:2px; }
-.swatch.empty { background:rgba(255,255,255,0.025); border:1px solid rgba(150,170,200,0.1); }
-.swatch.mine { background:rgba(110,231,183,0.15); border:1px solid rgba(110,231,183,0.4); }
-
-/* Portrait mode */
-.parking-lot.portrait .lot-sections { flex-direction: column; }
-.parking-lot.portrait .entrance-lane,
-.parking-lot.portrait .drive-lane {
-  width: 100%; min-width: unset; height: 18px;
-}
-.parking-lot.portrait .entrance-lane::after,
-.parking-lot.portrait .drive-lane::after {
-  top:50%; bottom:unset; left:0; right:0; width:auto; height:1px;
-  background: repeating-linear-gradient(90deg, rgba(245,158,11,0.4) 0, rgba(245,158,11,0.4) 6px, transparent 6px, transparent 14px);
-}
-
-/* Floating particles */
-.particle {
-  position:fixed; width:4px; height:10px;
-  background:rgba(200,170,100,0.5); border-radius:2px;
-  pointer-events:none; z-index:0;
-  animation: floatDown linear infinite;
-}
-@keyframes floatDown {
-  0% { transform:translateY(-20px) rotate(0deg); opacity:0.7; }
-  100% { transform:translateY(110vh) rotate(360deg); opacity:0; }
-}
-
-/* Driving cars */
-.driving-car {
-  position:absolute; font-size:0.8rem; z-index:3;
-  pointer-events:none; filter:drop-shadow(0 0 4px rgba(200,170,100,0.3));
-}
-
-/* ── Additions ── */
-[hidden] { display: none !important; }
-
-body {
-  padding-left: env(safe-area-inset-left);
-  padding-right: env(safe-area-inset-right);
-  padding-bottom: env(safe-area-inset-bottom);
-}
-header { padding-top: max(1.25rem, env(safe-area-inset-top)); }
-
-.btn:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
-.btn:disabled { opacity: 0.6; cursor: progress; }
-.btn { min-height: 36px; }
-
-.zoom-group { display: inline-flex; }
-.zoom-group .btn { border-radius: 0; min-width: 40px; }
-.zoom-group .btn:first-child { border-radius: 8px 0 0 8px; }
-.zoom-group .btn:last-child { border-radius: 0 8px 8px 0; }
-.zoom-group .btn + .btn { border-left: none; }
-#zoom-reset { font-variant-numeric: tabular-nums; min-width: 56px; }
-
-.saved-info strong, .gps-info strong { font-size: 0.95rem; }
+.saved-info strong { color:#6ee7b7; font-size:0.95rem; }
+.gps-info strong { color:#60a5fa; font-size:0.95rem; }
 .saved-info span, .gps-info span { font-size: 0.72rem; color: #7a8494; }
 .saved-info em { font-size: 0.75rem; color: #a7b0bd; font-style: normal; }
-
-.group-row { display: flex; flex-direction: row; }
-.pair-block { flex: 1; }
-.lot-sections { position: relative; overflow: hidden; }
 
 /* Quick pick */
 .quick-pick {
@@ -380,6 +63,258 @@ header { padding-top: max(1.25rem, env(safe-area-inset-top)); }
   border-radius: 8px; padding: 0.35rem 0.5rem; font-size: 1rem; min-height: 36px;
 }
 .hint { text-align: center; font-size: 0.7rem; color: #5a6270; margin-top: 0.4rem; }
+
+/* ════════════ MAP ════════════ */
+:root {
+  --road: #3b404c;
+  --asphalt: #262b37;
+  --line: rgba(235,240,250,0.5);
+  --curb: #4b5262;
+  --island: #3d6b4b;
+  --walk: rgba(235,235,235,0.6);
+  --len: 26px;   /* spot length (car nose → tail) */
+  --wid: 13px;   /* spot width */
+  --aisle: 16px; /* drive aisle between the two rows of a pair */
+}
+
+.map-wrap { position: relative; margin: 0.6rem 0.5rem 0; }
+
+.lot-scroll {
+  overflow: auto;
+  height: min(72vh, 760px);
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.06);
+  background: rgba(0,0,0,0.25);
+  padding: 8px;
+  touch-action: pan-x pan-y;      /* we handle pinch ourselves */
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.lot { width: max-content; margin: 0 auto; }
+
+/* Floating zoom controls */
+.map-zoom {
+  position: absolute; right: 12px; bottom: 12px; z-index: 5;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.zbtn {
+  width: 48px; height: 48px; border-radius: 12px;
+  background: rgba(18,23,41,0.9); color: #e0e4ea;
+  border: 1px solid rgba(255,255,255,0.15);
+  font-size: 1.5rem; line-height: 1; cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  backdrop-filter: blur(4px);
+}
+.zbtn.fit { font-size: 0.8rem; font-weight: 600; color: #6ee7b7; }
+.zbtn:active { transform: scale(0.94); background: rgba(40,50,80,0.95); }
+.zoom-badge {
+  position: absolute; left: 50%; top: 14px; transform: translateX(-50%);
+  background: rgba(18,23,41,0.9); color: #e0e4ea; border-radius: 8px;
+  padding: 4px 10px; font-size: 0.8rem; font-variant-numeric: tabular-nums;
+  opacity: 0; transition: opacity 0.2s; pointer-events: none; z-index: 5;
+}
+.zoom-badge.show { opacity: 1; }
+
+/* Structure — landscape (north up). Portrait rotates 90° clockwise. */
+.map      { display: flex; flex-direction: column; }
+.lot-row  { display: flex; flex-direction: row; }
+.lot-body { display: flex; flex-direction: column; }
+.half     { display: flex; flex-direction: row; }
+.zone-half{ display: flex; flex-direction: row; position: relative; }
+.pair     { display: flex; flex-direction: row; }
+.spot-col { display: flex; flex-direction: column; }
+
+.lot.portrait .map       { flex-direction: row-reverse; }
+.lot.portrait .lot-row   { flex-direction: column; }
+.lot.portrait .lot-body  { flex-direction: row-reverse; }
+.lot.portrait .half      { flex-direction: column; }
+.lot.portrait .zone-half { flex-direction: column; }
+.lot.portrait .pair      { flex-direction: column; }
+.lot.portrait .spot-col  { flex-direction: row-reverse; }
+
+/* Grant Line Rd */
+.grant-line {
+  position: relative; overflow: hidden;
+  height: 46px; background: var(--road);
+  border-radius: 10px 10px 0 0;
+  border-bottom: 3px solid #9aa2b1;
+}
+.grant-line::before { /* center line */
+  content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px;
+  background: repeating-linear-gradient(90deg, #f5c542 0 14px, transparent 14px 26px);
+  opacity: 0.8;
+}
+.road-label {
+  position: absolute; left: 18px; top: 50%; transform: translateY(-50%);
+  background: var(--road); padding: 0 8px; z-index: 1;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #f59e0b;
+  white-space: nowrap;
+}
+.compass {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+  background: var(--road); padding: 0 4px; z-index: 1;
+  font-size: 10px; font-weight: 700; color: #8b95a5;
+}
+.lot.portrait .grant-line { height: auto; width: 46px; border-radius: 0 10px 10px 0; border-bottom: 0; border-left: 3px solid #9aa2b1; }
+.lot.portrait .grant-line::before {
+  left: 50%; right: auto; top: 0; bottom: 0; width: 2px; height: auto; margin: 0 0 0 -1px;
+  background: repeating-linear-gradient(180deg, #f5c542 0 14px, transparent 14px 26px);
+}
+.lot.portrait .road-label { left: 50%; top: 18px; transform: translateX(-50%); writing-mode: vertical-rl; padding: 8px 0; }
+.lot.portrait .compass { left: 50%; right: auto; top: auto; bottom: 10px; transform: translateX(-50%) rotate(90deg); }
+
+/* Lot surface + ring road */
+.lot-body {
+  background: var(--asphalt);
+  padding: 16px;
+  border: 3px solid var(--curb); border-top: 0;
+}
+.lot.portrait .lot-body { border: 3px solid var(--curb); border-right: 0; }
+
+.east-road { width: 30px; background: var(--road); border-bottom-right-radius: 10px; }
+.lot.portrait .east-road { width: auto; height: 30px; border-radius: 0 0 10px 0; }
+
+/* Main east–west aisle */
+.main-aisle { height: 30px; position: relative; }
+.main-aisle::after {
+  content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px;
+  background: repeating-linear-gradient(90deg, rgba(245,197,66,0.45) 0 10px, transparent 10px 20px);
+}
+.lot.portrait .main-aisle { height: auto; width: 30px; }
+.lot.portrait .main-aisle::after {
+  left: 50%; right: auto; top: 0; bottom: 0; width: 2px; height: auto; margin: 0 0 0 -1px;
+  background: repeating-linear-gradient(180deg, rgba(245,197,66,0.45) 0 10px, transparent 10px 20px);
+}
+
+/* Entrance drives (north half) and drive gaps (south half) */
+.ent, .drv { width: 34px; position: relative; flex-shrink: 0; }
+.ent.main, .drv.wide { width: 46px; }
+.ent {
+  background: var(--road);
+  margin-top: -16px; /* connect to Grant Line through the ring road */
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 4px;
+}
+.ent::after, .drv::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px;
+  background: repeating-linear-gradient(180deg, rgba(245,197,66,0.5) 0 8px, transparent 8px 16px);
+}
+.ent.main::after { background: rgba(245,197,66,0.7); } /* divided road */
+.ent.main { box-shadow: inset 0 0 0 2px #ef4444, 0 0 14px rgba(239,68,68,0.35); }
+.ent-arrow { position: relative; z-index: 1; color: #f59e0b; font-size: 12px; line-height: 1; }
+.ent.main .ent-arrow { color: #ef4444; font-size: 20px; text-shadow: 0 0 8px rgba(239,68,68,0.8); }
+.ent-label {
+  position: relative; z-index: 1; background: var(--road); padding: 4px 0;
+  writing-mode: vertical-rl; font-size: 9px; font-weight: 700; letter-spacing: 0.12em; color: #f59e0b;
+}
+.ent.main .ent-label { color: #fca5a5; font-size: 10px; }
+
+.lot.portrait .ent, .lot.portrait .drv { width: auto; height: 34px; }
+.lot.portrait .ent.main, .lot.portrait .drv.wide { height: 46px; }
+.lot.portrait .ent { margin: 0 -16px 0 0; flex-direction: row-reverse; padding: 0 4px 0 0; }
+.lot.portrait .ent::after, .lot.portrait .drv::after {
+  left: 0; right: 0; top: 50%; bottom: auto; width: auto; height: 2px; margin: -1px 0 0 0;
+  background: repeating-linear-gradient(90deg, rgba(245,197,66,0.5) 0 8px, transparent 8px 16px);
+}
+.lot.portrait .ent.main::after { background: rgba(245,197,66,0.7); }
+.lot.portrait .ent-arrow { transform: rotate(90deg); }
+.lot.portrait .ent-label { writing-mode: horizontal-tb; padding: 0 4px; }
+
+/* Zone labels (sit in the ring road / main aisle) */
+.zone-tag {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  font-size: 9px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+  color: #8b95a5; white-space: nowrap; pointer-events: none;
+}
+.zone-half.north .zone-tag { top: -14px; }
+.zone-half.south .zone-tag { bottom: -14px; }
+.zone-half.has-car .zone-tag { color: #6ee7b7; }
+.lot.portrait .zone-tag { left: auto; top: 50%; bottom: auto; transform: translateY(-50%); writing-mode: vertical-rl; }
+.lot.portrait .zone-half.north .zone-tag { right: -14px; }
+.lot.portrait .zone-half.south .zone-tag { left: -14px; }
+
+/* Pedestrian walkways between pairs */
+.walk { width: 4px; margin: 0 3px; background: var(--walk); border-radius: 2px; }
+.lot.portrait .walk { width: auto; height: 4px; margin: 3px 0; }
+
+.p-aisle { width: var(--aisle); }
+.lot.portrait .p-aisle { width: auto; height: var(--aisle); }
+
+/* Row label doubles as the landscaped island at the end of each row */
+.col-label {
+  width: var(--len); height: 15px; margin-bottom: 2px;
+  background: var(--island); border-radius: 6px;
+  font-size: 8px; font-weight: 700; color: #d7f5e2; text-align: center; line-height: 15px;
+}
+.lot.portrait .col-label { width: 18px; height: var(--len); line-height: var(--len); margin: 0 0 0 2px; font-size: 7px; }
+
+/* Parking spots */
+.spot {
+  appearance: none; -webkit-appearance: none;
+  font: inherit; color: inherit; padding: 0; margin: 0;
+  width: var(--len); height: var(--wid);
+  background: transparent; border: 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer; position: relative;
+  transition: background 0.12s;
+  -webkit-tap-highlight-color: transparent;
+}
+.spot-col .spot:first-of-type { border-top: 1px solid var(--line); }
+.spot-col.a .spot { border-left: 1px solid var(--line); }   /* head end, away from aisle */
+.spot-col.b .spot { border-right: 1px solid var(--line); }
+
+.lot.portrait .spot { width: var(--wid); height: var(--len); border: 0; border-left: 1px solid var(--line); }
+.lot.portrait .spot-col .spot:first-of-type { border-right: 1px solid var(--line); }
+.lot.portrait .spot-col.a .spot { border-top: 1px solid var(--line); }
+.lot.portrait .spot-col.b .spot { border-bottom: 1px solid var(--line); }
+
+.spot:hover { background: rgba(96,165,250,0.35); }
+.spot:focus-visible { outline: 2px solid #60a5fa; outline-offset: 0; z-index: 3; }
+
+.spot.selected {
+  background: #6ee7b7; color: #0b0e1a; z-index: 2;
+  font-size: 9px; font-weight: 800; line-height: 1;
+  box-shadow: 0 0 10px 2px rgba(110,231,183,0.8);
+}
+.spot.selected::after { /* soft beacon */
+  content: ''; position: absolute; inset: -4px; border-radius: 4px;
+  border: 2px solid #6ee7b7; animation: beacon 1.8s ease-out infinite; pointer-events: none;
+}
+@keyframes beacon {
+  0% { opacity: 0.9; transform: scale(1); }
+  100% { opacity: 0; transform: scale(2.2); }
+}
+.spot.pulse { animation: pulse 0.6s ease-out 3; }
+@keyframes pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(110,231,183,0.9); }
+  100% { box-shadow: 0 0 0 22px rgba(110,231,183,0); }
+}
+
+/* SCK6 building (south) */
+.building { position: relative; height: 70px; }
+.bldg {
+  position: absolute; left: 36%; width: 28%; top: 8px; bottom: 0;
+  background: linear-gradient(#c5cad4, #a9afbb); color: #1b2030;
+  border-radius: 4px 4px 0 0;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  font-weight: 800; letter-spacing: 0.1em; font-size: 14px;
+}
+.bldg img { width: 34px; height: auto; border-radius: 4px; }
+.lot.portrait .building { height: auto; width: 70px; }
+.lot.portrait .bldg { left: 0; right: 8px; width: auto; top: 36%; height: 28%; bottom: auto; border-radius: 4px 0 0 4px; flex-direction: column; }
+
+/* Legend */
+.legend {
+  display:flex; flex-wrap: wrap; gap: 0.6rem 1.2rem; justify-content:center;
+  padding:0.75rem; font-size:0.7rem; color:#5a6270;
+}
+.legend span { display:flex; align-items:center; gap:0.3rem; }
+.swatch { display:inline-block; width:14px; height:8px; border-radius:2px; }
+.swatch.empty { background: var(--asphalt); border:1px solid var(--line); }
+.swatch.mine { background:#6ee7b7; }
+.swatch.entry { background: var(--road); box-shadow: inset 0 0 0 1px #ef4444; }
+.swatch.walk { background: var(--walk); height: 4px; }
 
 /* Confirm sheet */
 .sheet {
@@ -414,10 +349,25 @@ header { padding-top: max(1.25rem, env(safe-area-inset-top)); }
 }
 .toast.show { transform: translate(-50%, 0); opacity: 1; }
 
+/* Floating particles */
+.particle {
+  position:fixed; width:4px; height:10px;
+  background:rgba(200,170,100,0.5); border-radius:2px;
+  pointer-events:none; z-index:0;
+  animation: floatDown linear infinite;
+}
+@keyframes floatDown {
+  0% { transform:translateY(-20px) rotate(0deg); opacity:0.7; }
+  100% { transform:translateY(110vh) rotate(360deg); opacity:0; }
+}
+
+/* Traffic on Grant Line */
+.driving-car { position:absolute; left: 0; top: 0; font-size: 16px; line-height: 1; z-index: 2; pointer-events:none; }
+
 @media (max-width: 700px) {
-  .spot { height: 24px; }
   header h1 { font-size: 1.2rem; }
   .saved-banner, .gps-banner { flex-wrap:wrap; gap:0.4rem; }
+  .lot-scroll { height: 68vh; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,7 +1,12 @@
-// SCK6 lot layout matching the Google Maps view
-// 3 main sections, entrance lanes between section 1/2 and 2/3
-// Each section has row groups separated by horizontal aisles
-// Each row group has paired columns of spots with a vertical aisle
+// SCK6 lot — top-down layout matching the satellite view:
+//   Grant Line Rd along the top (north), SCK6 building along the bottom (south),
+//   a main east–west aisle splitting the lot into a north half and a south half.
+//   Zones run west → east. Entrance drives come off Grant Line between zones in the
+//   north half; the one between Zone 2 and Zone 3 is the MAIN ENTRANCE.
+//
+// Each zone has two groups: groups[0] = north half, groups[1] = south half.
+// Each group is a list of row pairs. A pair = two columns of spots facing a shared drive aisle.
+// Pairs are separated by pedestrian walkways. Spot 1 is the north end of each column.
 
 const SECTIONS = [
   {
@@ -30,8 +35,8 @@ const SECTIONS = [
   },
 ];
 
-// Lane types between sections: "entrance" or "drive"
-const LANES = ["entrance", "entrance"];
+// Drive between zones (west → east): "entrance" = side entrance, "main" = main entrance
+const LANES = ["entrance", "main"];
 
 const KEY = "sck6-car-spot";
 const GPS_KEY = "sck6-gps-pin";
@@ -41,11 +46,19 @@ const VIEW_KEY = "sck6-view";
 const $ = (id) => document.getElementById(id);
 const lot = $("parking-lot");
 const lotEl = $("lot");
+const scroller = $("lot-scroll");
 const banner = $("saved-banner");
 const locEl = $("saved-loc");
 const noteEl = $("saved-note");
 const timeEl = $("saved-time");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+};
 
 // ── Storage helpers (never crash on corrupted data) ──
 function readJSON(key) {
@@ -101,13 +114,20 @@ function clearSpot() {
 }
 
 function find(pulse = true) {
-  const el = lot.querySelector(".spot.selected");
-  if (!el) return;
-  el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center", inline: "center" });
+  const sp = lot.querySelector(".spot.selected");
+  if (!sp) return;
+  // Center the spot inside the map viewport, and bring the map into view
+  const s = scroller.getBoundingClientRect(), r = sp.getBoundingClientRect();
+  scroller.scrollTo({
+    left: scroller.scrollLeft + (r.left + r.width / 2) - (s.left + s.width / 2),
+    top: scroller.scrollTop + (r.top + r.height / 2) - (s.top + s.height / 2),
+    behavior: reduceMotion ? "auto" : "smooth",
+  });
   if (pulse) {
-    el.classList.remove("pulse");
-    void el.offsetWidth; // restart animation
-    el.classList.add("pulse");
+    scroller.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
+    sp.classList.remove("pulse");
+    void sp.offsetWidth; // restart animation
+    sp.classList.add("pulse");
   }
 }
 
@@ -153,24 +173,15 @@ sheet.addEventListener("close", () => {
   pending = null;
   sheet.returnValue = "";
 });
-// Tap backdrop to dismiss
 sheet.addEventListener("click", (e) => { if (e.target === sheet) sheet.close("cancel"); });
 
 // ── Lot rendering ──
-function makeSpotCol(sec, rowName, dir, saved) {
-  const col = document.createElement("div");
-  col.className = `spot-col ${dir}`;
-  col.setAttribute("role", "row");
-
-  const lbl = document.createElement("div");
-  lbl.className = "col-label";
-  lbl.textContent = rowName;
-  col.appendChild(lbl);
-
+function makeSpotCol(sec, rowName, side, saved) {
+  const col = el("div", `spot-col ${side}`);
+  col.appendChild(el("div", "col-label", rowName));
   for (let i = 1; i <= sec.spots; i++) {
-    const sp = document.createElement("button");
+    const sp = el("button", "spot");
     sp.type = "button";
-    sp.className = "spot";
     sp.dataset.sec = sec.name;
     sp.dataset.row = rowName;
     sp.dataset.spot = i;
@@ -186,76 +197,74 @@ function makeSpotCol(sec, rowName, dir, saved) {
   return col;
 }
 
-function makePairBlock(sec, pairs, saved) {
-  const block = document.createElement("div");
-  block.className = "pair-block";
-  pairs.forEach(([topRow, bottomRow]) => {
-    const pair = document.createElement("div");
-    pair.className = "row-pair";
-    pair.appendChild(makeSpotCol(sec, topRow, "left", saved));
-    const va = document.createElement("div");
-    va.className = "v-aisle";
-    pair.appendChild(va);
-    pair.appendChild(makeSpotCol(sec, bottomRow, "right", saved));
-    block.appendChild(pair);
+function makeZoneHalf(sec, pairs, saved, which) {
+  const zh = el("div", `zone-half ${which}`);
+  if (saved && saved.sec === sec.name && pairs.flat().includes(saved.row)) zh.classList.add("has-car");
+  zh.appendChild(el("div", "zone-tag", sec.name));
+  pairs.forEach(([a, b], i) => {
+    if (i > 0) zh.appendChild(el("div", "walk"));
+    const pair = el("div", "pair");
+    pair.appendChild(makeSpotCol(sec, a, "a", saved));
+    pair.appendChild(el("div", "p-aisle"));
+    pair.appendChild(makeSpotCol(sec, b, "b", saved));
+    zh.appendChild(pair);
   });
-  return block;
+  return zh;
+}
+
+function makeEntrance(isMain) {
+  const ent = el("div", isMain ? "ent main" : "ent");
+  ent.appendChild(el("div", "ent-arrow", "▼"));
+  ent.appendChild(el("div", "ent-label", isMain ? "MAIN ENTRANCE" : "ENTRANCE"));
+  return ent;
 }
 
 function render() {
   lot.innerHTML = "";
   const saved = load();
+  const map = el("div", "map");
 
-  const sectionsRow = document.createElement("div");
-  sectionsRow.className = "lot-sections";
+  const road = el("div", "grant-line");
+  road.appendChild(el("span", "road-label", "Grant Line Rd"));
+  road.appendChild(el("span", "compass", "▲N"));
+  map.appendChild(road);
+
+  const row = el("div", "lot-row");
+  const body = el("div", "lot-body");
+  const north = el("div", "half north");
+  const south = el("div", "half south");
 
   SECTIONS.forEach((sec, si) => {
     if (si > 0) {
-      const isEntrance = LANES[si - 1] === "entrance";
-      const lane = document.createElement("div");
-      lane.className = isEntrance ? "entrance-lane" : "drive-lane";
-      if (isEntrance) {
-        const lbl = document.createElement("div");
-        lbl.className = "lane-label";
-        lbl.textContent = "▼ IN";
-        lane.appendChild(lbl);
-      }
-      sectionsRow.appendChild(lane);
+      const isMain = LANES[si - 1] === "main";
+      north.appendChild(makeEntrance(isMain));
+      south.appendChild(el("div", isMain ? "drv wide" : "drv"));
     }
-
-    const secEl = document.createElement("div");
-    secEl.className = "lot-section";
-    if (saved && saved.sec === sec.name) secEl.classList.add("has-car");
-
-    const title = document.createElement("div");
-    title.className = "section-title";
-    title.textContent = sec.name;
-    secEl.appendChild(title);
-
-    sec.groups.forEach((group, gi) => {
-      if (gi > 0) {
-        const aisle = document.createElement("div");
-        aisle.className = "h-aisle";
-        secEl.appendChild(aisle);
-      }
-      const half = Math.ceil(group.length / 2);
-      const groupRow = document.createElement("div");
-      groupRow.className = "group-row";
-      groupRow.appendChild(makePairBlock(sec, group.slice(0, half), saved));
-      const midRoad = document.createElement("div");
-      midRoad.className = "mid-road";
-      groupRow.appendChild(midRoad);
-      groupRow.appendChild(makePairBlock(sec, group.slice(half), saved));
-      secEl.appendChild(groupRow);
-    });
-
-    sectionsRow.appendChild(secEl);
+    north.appendChild(makeZoneHalf(sec, sec.groups[0], saved, "north"));
+    south.appendChild(makeZoneHalf(sec, sec.groups[1], saved, "south"));
   });
 
-  lot.appendChild(sectionsRow);
+  body.appendChild(north);
+  body.appendChild(el("div", "main-aisle"));
+  body.appendChild(south);
+  row.appendChild(body);
+  row.appendChild(el("div", "east-road"));
+  map.appendChild(row);
+
+  const bld = el("div", "building");
+  const roof = el("div", "bldg");
+  const logo = el("img");
+  logo.src = "sck6-logo.png";
+  logo.alt = "";
+  roof.appendChild(logo);
+  roof.appendChild(el("span", null, "SCK6"));
+  bld.appendChild(roof);
+  map.appendChild(bld);
+
+  lot.appendChild(map);
 }
 
-// One delegated listener instead of ~700
+// One delegated listener for every spot
 lot.addEventListener("click", (e) => {
   const sp = e.target.closest(".spot");
   if (!sp) return;
@@ -272,8 +281,8 @@ const rowsFor = (sec) => sec.groups.flat(2);
 function fillSelect(sel, values, selected) {
   sel.innerHTML = "";
   values.forEach((v) => {
-    const o = document.createElement("option");
-    o.value = o.textContent = v;
+    const o = el("option", null, v);
+    o.value = v;
     if (String(v) === String(selected)) o.selected = true;
     sel.appendChild(o);
   });
@@ -294,12 +303,96 @@ $("quick-pick").addEventListener("submit", (e) => {
   askSave(qpZone.value, qpRow.value, Number(qpSpot.value));
 });
 
+// ── Zoom ──
+// CSS `zoom` resizes layout, so scrolling stays correct at any level.
+const ZMIN = 0.3, ZMAX = 3;
+const zoomBadge = $("zoom-badge");
+let zoomLevel = Number(localStorage.getItem(ZOOM_KEY)) || 0;
+let badgeTimer;
+
+function setZoom(z, anchorX, anchorY) {
+  z = Math.min(Math.max(z, ZMIN), ZMAX);
+  const s = scroller.getBoundingClientRect();
+  // Keep the point under the fingers (or the viewport center) fixed while zooming
+  const ax = anchorX ?? s.left + s.width / 2;
+  const ay = anchorY ?? s.top + s.height / 2;
+  const r = lotEl.getBoundingClientRect();
+  const old = zoomLevel || 1;
+  const cx = (ax - r.left) / old, cy = (ay - r.top) / old;
+  zoomLevel = z;
+  lotEl.style.zoom = z;
+  const r2 = lotEl.getBoundingClientRect();
+  scroller.scrollLeft += (r2.left + cx * z) - ax;
+  scroller.scrollTop += (r2.top + cy * z) - ay;
+  localStorage.setItem(ZOOM_KEY, z);
+  zoomBadge.textContent = `${Math.round(z * 100)}%`;
+  zoomBadge.classList.add("show");
+  clearTimeout(badgeTimer);
+  badgeTimer = setTimeout(() => zoomBadge.classList.remove("show"), 900);
+}
+
+function fitZoom() {
+  lotEl.style.zoom = 1;
+  const w = lotEl.getBoundingClientRect().width;
+  const h = lotEl.getBoundingClientRect().height;
+  const availW = scroller.clientWidth - 16;
+  const availH = scroller.clientHeight - 16;
+  // Fit the whole lot on screen
+  zoomLevel = 1;
+  setZoom(Math.min(availW / w, availH / h, 1.6));
+  scroller.scrollTo({ left: 0, top: 0 });
+}
+
+$("zoom-in").addEventListener("click", () => setZoom(zoomLevel * 1.3));
+$("zoom-out").addEventListener("click", () => setZoom(zoomLevel / 1.3));
+$("zoom-reset").addEventListener("click", fitZoom);
+
+// Pinch-to-zoom on the map (two fingers). One finger still pans/scrolls.
+let pinch = null;
+const dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+const mid = (t) => [(t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2];
+
+scroller.addEventListener("touchstart", (e) => {
+  if (e.touches.length === 2) {
+    const [mx, my] = mid(e.touches);
+    pinch = { d: dist(e.touches), z: zoomLevel, mx, my };
+  }
+}, { passive: true });
+
+let pinchFrame = 0;
+scroller.addEventListener("touchmove", (e) => {
+  if (!pinch || e.touches.length !== 2) return;
+  e.preventDefault(); // stop the browser zooming the whole page
+  const d = dist(e.touches);
+  const [mx, my] = mid(e.touches);
+  cancelAnimationFrame(pinchFrame);
+  pinchFrame = requestAnimationFrame(() => {
+    // Two-finger drag also pans
+    scroller.scrollLeft -= mx - pinch.mx;
+    scroller.scrollTop -= my - pinch.my;
+    pinch.mx = mx; pinch.my = my;
+    setZoom(pinch.z * (d / pinch.d), mx, my);
+  });
+}, { passive: false });
+
+scroller.addEventListener("touchend", (e) => { if (e.touches.length < 2) pinch = null; });
+scroller.addEventListener("touchcancel", () => { pinch = null; });
+// iOS Safari fires its own gesture events — block them so only the map zooms
+["gesturestart", "gesturechange"].forEach((t) => scroller.addEventListener(t, (e) => e.preventDefault()));
+
+// Desktop: Ctrl + wheel or trackpad pinch
+scroller.addEventListener("wheel", (e) => {
+  if (!e.ctrlKey) return;
+  e.preventDefault();
+  setZoom(zoomLevel * Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY);
+}, { passive: false });
+
 // ── Portrait toggle (remembered) ──
+// Portrait rotates the map 90° clockwise: Grant Line on the right, building on the left.
 const toggleBtn = $("view-toggle");
 const savedView = localStorage.getItem(VIEW_KEY);
 let isPortrait = savedView ? savedView === "portrait" : window.innerWidth <= 700;
 function applyView() {
-  lot.classList.toggle("portrait", isPortrait);
   lotEl.classList.toggle("portrait", isPortrait);
   toggleBtn.textContent = isPortrait ? "🖥️ Landscape View" : "📱 Portrait View";
 }
@@ -307,21 +400,8 @@ toggleBtn.addEventListener("click", () => {
   isPortrait = !isPortrait;
   localStorage.setItem(VIEW_KEY, isPortrait ? "portrait" : "landscape");
   applyView();
-  find(false);
+  fitZoom();
 });
-
-// ── Zoom (CSS zoom resizes layout, so scrolling stays correct) ──
-const zoomResetBtn = $("zoom-reset");
-let zoomLevel = Number(localStorage.getItem(ZOOM_KEY)) || 1;
-function applyZoom() {
-  zoomLevel = Math.round(Math.min(Math.max(zoomLevel, 0.5), 2.5) * 100) / 100;
-  lotEl.style.zoom = zoomLevel;
-  zoomResetBtn.textContent = `${Math.round(zoomLevel * 100)}%`;
-  localStorage.setItem(ZOOM_KEY, zoomLevel);
-}
-$("zoom-in").addEventListener("click", () => { zoomLevel += 0.25; applyZoom(); find(false); });
-$("zoom-out").addEventListener("click", () => { zoomLevel -= 0.25; applyZoom(); find(false); });
-zoomResetBtn.addEventListener("click", () => { zoomLevel = 1; applyZoom(); });
 
 // ── GPS ──
 const gpsBtn = $("gps-btn");
@@ -390,17 +470,16 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) refr
 
 // ── Init ──
 applyView();
-applyZoom();
 render();
 syncQuickPick(load());
 refreshTimes();
+if (zoomLevel) { lotEl.style.zoom = zoomLevel; } else { fitZoom(); }
 if (load()) setTimeout(() => find(false), 150);
 
 // ── Ambient animation (skipped for reduced-motion users, paused in background) ──
 if (!reduceMotion) {
   for (let i = 0; i < 15; i++) {
-    const p = document.createElement("div");
-    p.className = "particle";
+    const p = el("div", "particle");
     p.style.left = Math.random() * 100 + "vw";
     p.style.animationDuration = (6 + Math.random() * 10) + "s";
     p.style.animationDelay = (Math.random() * 10) + "s";
@@ -408,31 +487,32 @@ if (!reduceMotion) {
     document.body.appendChild(p);
   }
 
-  const CARS = ["🚗", "🚙", "🛻", "🚕", "🏎️"];
+  // Traffic on Grant Line Rd (westbound in the north lane, eastbound in the south lane)
+  const CARS = ["🚗", "🚙", "🛻", "🚕", "🚐"];
   const spawnCar = () => {
-    const pa = lot.querySelector(".lot-sections");
-    if (!pa || document.hidden) return;
-    const w = pa.offsetWidth, h = pa.offsetHeight;
+    const road = lot.querySelector(".grant-line");
+    if (!road || document.hidden) return;
+    const w = road.clientWidth, h = road.clientHeight;
     if (!w || !h) return;
-    const car = document.createElement("div");
-    car.className = "driving-car";
-    car.textContent = CARS[Math.floor(Math.random() * CARS.length)];
-    pa.appendChild(car);
-    const dur = 5000 + Math.random() * 4000;
-    const fwd = Math.random() > 0.5;
+    const car = el("div", "driving-car", CARS[Math.floor(Math.random() * CARS.length)]);
+    road.appendChild(car);
+    const east = Math.random() > 0.5;
+    const flip = east ? " scaleX(-1)" : "";
+    const dur = 6000 + Math.random() * 4000;
     let frames;
-    if (Math.random() > 0.5) {
-      car.style.top = Math.floor(Math.random() * h) + "px";
-      const s = fwd ? -20 : w + 20, e = fwd ? w + 20 : -20;
-      frames = [{ transform: `translateX(${s}px)` }, { transform: `translateX(${e}px)` }];
+    if (isPortrait) {
+      // Road is vertical; north is to the right, west is up
+      car.style.left = (east ? 4 : w - 22) + "px";
+      const s = east ? -24 : h + 24, e = east ? h + 24 : -24;
+      frames = [{ transform: `translateY(${s}px) rotate(90deg)${flip}` }, { transform: `translateY(${e}px) rotate(90deg)${flip}` }];
     } else {
-      car.style.left = Math.floor(Math.random() * w) + "px";
-      const s = fwd ? -20 : h + 20, e = fwd ? h + 20 : -20;
-      frames = [{ transform: `translateY(${s}px)` }, { transform: `translateY(${e}px)` }];
+      car.style.top = (east ? h - 20 : 2) + "px";
+      const s = east ? -24 : w + 24, e = east ? w + 24 : -24;
+      frames = [{ transform: `translateX(${s}px)${flip}` }, { transform: `translateX(${e}px)${flip}` }];
     }
     car.animate(frames, { duration: dur, easing: "linear", fill: "forwards" }).onfinish = () => car.remove();
   };
-  (function carLoop() { spawnCar(); setTimeout(carLoop, 2000 + Math.random() * 2000); })();
+  (function carLoop() { spawnCar(); setTimeout(carLoop, 1500 + Math.random() * 2500); })();
 }
 
 // ── Offline support ──

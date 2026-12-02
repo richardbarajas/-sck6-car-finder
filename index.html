@@ -22,11 +22,6 @@
     <div class="header-buttons">
       <button class="btn accent" id="gps-btn">📍 Drop GPS Pin</button>
       <button class="btn" id="view-toggle">📱 Portrait View</button>
-      <div class="zoom-group" role="group" aria-label="Zoom">
-        <button class="btn" id="zoom-out" aria-label="Zoom out">−</button>
-        <button class="btn" id="zoom-reset" aria-label="Reset zoom">100%</button>
-        <button class="btn" id="zoom-in" aria-label="Zoom in">+</button>
-      </div>
     </div>
   </header>
 
@@ -61,31 +56,27 @@
       <button class="btn accent" type="submit">Save</button>
     </form>
 
-    <p class="hint">…or tap your spot on the map.</p>
+    <p class="hint">…or tap your spot on the map. Pinch or use − / + to zoom.</p>
 
-    <div class="lot-scroll" id="lot-scroll">
-      <div class="lot" id="lot">
-        <div class="lot-with-road">
-          <div class="road road-left">
-            <img src="sck6-logo.png" alt="SCK6" class="sck6-logo">
-            <span class="road-name">Main Entrance</span>
-            <div class="road-arrows" aria-hidden="true">↕</div>
-          </div>
-
-          <div class="parking-lot" id="parking-lot" role="grid" aria-label="Parking lot map"></div>
-
-          <div class="road road-right">
-            <div class="road-arrows" aria-hidden="true">↑<br>↑<br>↑</div>
-            <span class="road-name">Grant Line Rd</span>
-            <div class="road-arrows" aria-hidden="true">↓<br>↓<br>↓</div>
-          </div>
+    <div class="map-wrap">
+      <div class="lot-scroll" id="lot-scroll">
+        <div class="lot" id="lot">
+          <div class="parking-lot" id="parking-lot" aria-label="Parking lot map"></div>
         </div>
       </div>
+      <div class="map-zoom" role="group" aria-label="Zoom">
+        <button class="zbtn" id="zoom-in" aria-label="Zoom in">+</button>
+        <button class="zbtn fit" id="zoom-reset" aria-label="Fit map to screen" title="Fit to screen">Fit</button>
+        <button class="zbtn" id="zoom-out" aria-label="Zoom out">−</button>
+      </div>
+      <div class="zoom-badge" id="zoom-badge" aria-hidden="true">100%</div>
     </div>
 
     <div class="legend">
       <span><i class="swatch empty"></i> Open</span>
       <span><i class="swatch mine"></i> Your Car</span>
+      <span><i class="swatch entry"></i> Main Entrance</span>
+      <span><i class="swatch walk"></i> Walkway</span>
     </div>
   </main>
 
