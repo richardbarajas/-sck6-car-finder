@@ -33,10 +33,19 @@ const SECTIONS = [
     ],
     spots: 16
   },
+  {
+    name: "Zone 4",
+    groups: [
+      [["4A","4B"],["4C","4D"],["4E","4F"]],
+      [["4G","4H"],["4I","4J"],["4K","4L"]],
+    ],
+    spots: 16
+  },
 ];
 
-// Drive between zones (west → east): "entrance" = side entrance, "main" = main entrance
-const LANES = ["entrance", "main"];
+// Drive between zones (west → east): "entrance" = side entrance, "main" = main entrance.
+// Layout is symmetric (7 row-pairs each side) so the MAIN ENTRANCE sits in the center.
+const LANES = ["entrance", "main", "entrance"];
 
 const KEY = "sck6-car-spot";
 const GPS_KEY = "sck6-gps-pin";
@@ -337,11 +346,27 @@ function fitZoom() {
   const h = lotEl.getBoundingClientRect().height;
   const availW = scroller.clientWidth - 16;
   const availH = scroller.clientHeight - 16;
-  // Fit the whole lot on screen
+  // Fit the whole lot on screen, centered on the main entrance
   zoomLevel = 1;
   setZoom(Math.min(availW / w, availH / h, 1.6));
-  scroller.scrollTo({ left: 0, top: 0 });
+  centerEntrance(false);
 }
+
+// Scroll so the MAIN ENTRANCE is in the middle of the map viewport
+function centerEntrance(smooth = true) {
+  const ent = lot.querySelector(".ent.main");
+  if (!ent) return;
+  // Entrance centered along the zones axis; whole lot centered across it
+  const s = scroller.getBoundingClientRect(), e = ent.getBoundingClientRect(), l = lotEl.getBoundingClientRect();
+  const tx = isPortrait ? l.left + l.width / 2 : e.left + e.width / 2;
+  const ty = isPortrait ? e.top + e.height / 2 : l.top + l.height / 2;
+  scroller.scrollTo({
+    left: scroller.scrollLeft + tx - (s.left + s.width / 2),
+    top: scroller.scrollTop + ty - (s.top + s.height / 2),
+    behavior: smooth && !reduceMotion ? "smooth" : "auto",
+  });
+}
+$("zoom-entrance").addEventListener("click", () => centerEntrance());
 
 $("zoom-in").addEventListener("click", () => setZoom(zoomLevel * 1.3));
 $("zoom-out").addEventListener("click", () => setZoom(zoomLevel / 1.3));
@@ -379,6 +404,32 @@ scroller.addEventListener("touchend", (e) => { if (e.touches.length < 2) pinch =
 scroller.addEventListener("touchcancel", () => { pinch = null; });
 // iOS Safari fires its own gesture events — block them so only the map zooms
 ["gesturestart", "gesturechange"].forEach((t) => scroller.addEventListener(t, (e) => e.preventDefault()));
+
+// Desktop: click-and-drag to pan (a short click still selects a spot)
+let drag = null;
+scroller.addEventListener("pointerdown", (e) => {
+  if (e.pointerType !== "mouse" || e.button !== 0) return;
+  drag = { x: e.clientX, y: e.clientY, l: scroller.scrollLeft, t: scroller.scrollTop, moved: false };
+});
+window.addEventListener("pointermove", (e) => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!drag.moved && Math.hypot(dx, dy) < 5) return;
+  drag.moved = true;
+  scroller.classList.add("dragging");
+  scroller.scrollLeft = drag.l - dx;
+  scroller.scrollTop = drag.t - dy;
+});
+window.addEventListener("pointerup", () => {
+  if (drag && drag.moved) {
+    // swallow the click that follows a drag so it doesn't open the save sheet
+    const swallow = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+    window.addEventListener("click", swallow, { capture: true, once: true });
+    setTimeout(() => window.removeEventListener("click", swallow, { capture: true }), 50);
+  }
+  drag = null;
+  scroller.classList.remove("dragging");
+});
 
 // Desktop: Ctrl + wheel or trackpad pinch
 scroller.addEventListener("wheel", (e) => {
@@ -474,7 +525,8 @@ render();
 syncQuickPick(load());
 refreshTimes();
 if (zoomLevel) { lotEl.style.zoom = zoomLevel; } else { fitZoom(); }
-if (load()) setTimeout(() => find(false), 150);
+// Open centered on your car if saved, otherwise on the main entrance
+setTimeout(() => (load() ? find(false) : centerEntrance(false)), 150);
 
 // ── Ambient animation (skipped for reduced-motion users, paused in background) ──
 if (!reduceMotion) {

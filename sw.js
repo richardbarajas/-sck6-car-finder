@@ -1,6 +1,6 @@
 // Offline cache so the app opens with no signal in the lot.
 // Bump VERSION whenever you change any file so phones pick up the update.
-const VERSION = "v3";
+const VERSION = "v5";
 const CACHE = `sck6-car-finder-${VERSION}`;
 const ASSETS = ["./", "index.html", "styles.css", "app.js", "manifest.json", "sck6-logo.png", "icon-192.png", "icon-512.png"];
 

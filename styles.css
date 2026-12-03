@@ -91,7 +91,11 @@ header h1 span { color:#6ee7b7; font-weight:600; }
   -webkit-overflow-scrolling: touch;
 }
 
+/* Extra room around the lot so you can pan past every edge */
+.pan { width: max-content; min-width: 100%; padding: 35vh 45vw; }
 .lot { width: max-content; margin: 0 auto; }
+.lot-scroll.dragging { cursor: grabbing; }
+.lot-scroll.dragging .spot { pointer-events: none; }
 
 /* Floating zoom controls */
 .map-zoom {
@@ -108,6 +112,7 @@ header h1 span { color:#6ee7b7; font-weight:600; }
   backdrop-filter: blur(4px);
 }
 .zbtn.fit { font-size: 0.8rem; font-weight: 600; color: #6ee7b7; }
+.zbtn.ent-btn { font-size: 0.8rem; font-weight: 800; color: #fca5a5; border-color: rgba(239,68,68,0.6); }
 .zbtn:active { transform: scale(0.94); background: rgba(40,50,80,0.95); }
 .zoom-badge {
   position: absolute; left: 50%; top: 14px; transform: translateX(-50%);
@@ -367,7 +372,7 @@ header h1 span { color:#6ee7b7; font-weight:600; }
 @media (max-width: 700px) {
   header h1 { font-size: 1.2rem; }
   .saved-banner, .gps-banner { flex-wrap:wrap; gap:0.4rem; }
-  .lot-scroll { height: 68vh; }
+  .lot-scroll { height: 75vh; height: 75dvh; }
 }
 
 @media (prefers-reduced-motion: reduce) {
